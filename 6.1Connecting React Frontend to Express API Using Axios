@@ -1,0 +1,62 @@
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:5000/api", // Your Express API URL
+});
+
+export default api;
+
+import api from "../api/api";
+
+export const getProducts = async () => {
+  const response = await api.get("/products");
+  return response.data;
+};
+export const getProductById = async (id) => {
+  const response = await api.get(`/products/${id}`);
+  return response.data;
+};
+export const createProduct = async (product) => {
+  const response = await api.post("/products", product);
+  return response.data;
+};
+export const updateProduct = async (id, product) => {
+  const response = await api.put(`/products/${id}`, product);
+  return response.data;
+};
+import React, { useEffect, useState } from "react";
+import { getProducts, deleteProduct } from "../services/productService";
+
+const ProductList = () => {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const loadProducts = async () => {
+    const data = await getProducts();
+    setProducts(data);
+  };
+
+  const handleDelete = async (id) => {
+    await deleteProduct(id);
+    loadProducts(); // Reload list
+  };
+
+  return (
+    <div>
+      <h2>Product List</h2>
+      <ul>
+        {products.map((p) => (
+          <li key={p._id}>
+            {p.name} - ₹{p.price}
+            <button onClick={() => handleDelete(p._id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default ProductList;
